@@ -37,9 +37,9 @@ def git_clone_repo():
 
 
 def download_ndk():
-    url = "https://dl.google.com/android/repository/android-ndk-r25c-linux.zip"
-    file_name = "android-ndk-r25c-linux.zip"
-    unzip_dir = "android-ndk-r25c"
+    url = "https://dl.google.com/android/repository/android-ndk-r29-linux.zip"
+    file_name = "android-ndk-r29-linux.zip"
+    unzip_dir = "android-ndk-r29"
 
     if not os.path.exists(unzip_dir):
         if not os.path.exists(file_name):
