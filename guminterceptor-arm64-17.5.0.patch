@@ -1,0 +1,19 @@
+--- ajeossida/subprojects/frida-gum/gum/backend-arm64/guminterceptor-arm64.c	2026-12-07 10:47:30.780388902 +0800
++++ ajeossida/subprojects/frida-gum/gum/backend-arm64/guminterceptor-arm64.c.new	2026-12-07 11:02:39.525688244 +0800
+@@ -25,7 +25,7 @@
+ # include <stdlib.h>
+ #endif
+ 
+-#define GUM_INTERCEPTOR_FULL_REDIRECT_SIZE 16
++#define GUM_INTERCEPTOR_FULL_REDIRECT_SIZE 20
+ 
+ #define GUM_ARM64_LOGICAL_PAGE_SIZE 4096
+ 
+@@ -1123,6 +1123,7 @@
+         gum_arm64_writer_put_br_reg_no_auth (aw, data->scratch_reg);
+         break;
+       case GUM_INTERCEPTOR_FULL_REDIRECT_SIZE:
++        gum_arm64_writer_put_nop(aw);
+         gum_arm64_writer_put_ldr_reg_address (aw, data->scratch_reg, on_enter);
+         gum_arm64_writer_put_br_reg (aw, data->scratch_reg);
+         break;

@@ -147,9 +147,9 @@ def main():
     if os.getenv("CUSTOM_NAME"):
         CUSTOM_NAME = os.getenv("CUSTOM_NAME")
     custom_dir = os.path.join(os.getcwd(), "ajeossida")
-    #if os.path.exists(custom_dir):
-    #    print(f"\n[*] Cleaning {custom_dir}...")
-    #    shutil.rmtree(custom_dir)
+    if os.path.exists(custom_dir):
+       print(f"\n[*] Cleaning {custom_dir}...")
+       shutil.rmtree(custom_dir)
 
     assets_dir = os.path.join(os.getcwd(), "assets")
     if os.path.exists(assets_dir):
@@ -165,6 +165,7 @@ def main():
         else:
             git_clone_repo()
         CUSTOM_VERSION = os.getenv("CUSTOM_VERSION")
+        CUSTOM_VERSION = "17.16.0"
         if CUSTOM_VERSION:
             run_command("git checkout " + CUSTOM_VERSION, cwd=custom_dir)
             run_command("git submodule update --init --recursive --force", cwd=custom_dir)
@@ -174,7 +175,7 @@ def main():
     ndk_path = os.path.join(os.getcwd(), download_ndk())
 
     architectures = ["android-arm64", "android-arm", "android-x86_64", "android-x86"]
-    #architectures = ["android-arm64"]
+    architectures = ["android-arm64"]
     if TEMP == 1:
         architectures = ["android-arm64"]
     build_dirs = [configure_build(ndk_path, arch) for arch in architectures]
@@ -228,6 +229,12 @@ def main():
         replace_strings_in_files(frida_helper_backend_path,
                                 'return Linux.syscall (SysCall.memfd_create, name, flags);',
                                 'return Linux.syscall (SysCall.memfd_create, \"jit-cache\", flags);')
+
+        frida_helper_backend_path = os.path.join(custom_dir,
+                                                        "subprojects/frida-core/lib/base/linux.vala")
+        replace_strings_in_files(frida_helper_backend_path,
+                                        'return Linux.syscall (LinuxSyscall.MEMFD_CREATE, name, flags);',
+                                        'return Linux.syscall (LinuxSyscall.MEMFD_CREATE, \"jit-cache\", flags);')
 
         # frida-server patch
         print(f"\n[*] Patch 'frida-server' with '{CUSTOM_NAME}-server' recursively...")
@@ -289,31 +296,35 @@ def main():
                                 patch_string.replace("frida", CUSTOM_NAME))
 
         # No libc.so libsystem_c.dylib hooking
-        print(f"\n[*] Patch not to hook libc function")
-        # frida/subprojects/frida-core/lib/payload/exit-monitor.vala
-        exit_monitor_path = os.path.join(custom_dir, "subprojects/frida-core/lib/payload/exit-monitor.vala")
-        patch_string = "interceptor.attach"
-        replace_strings_in_files(exit_monitor_path,
-                                patch_string,
-                                "// " + patch_string)
+        # print(f"\n[*] Patch not to hook libc function")
+        # # frida/subprojects/frida-core/lib/payload/exit-monitor.vala
+        # exit_monitor_path = os.path.join(custom_dir, "subprojects/frida-core/lib/payload/exit-monitor.vala")
+        # patch_string = "interceptor.attach"
+        # replace_strings_in_files(exit_monitor_path,
+        #                         patch_string,
+        #                         "// " + patch_string)
 
-        # frida/subprojects/frida-gum/gum/backend-posix/gumexceptor-posix.c
-        gumexceptor_posix_path = os.path.join(custom_dir, "subprojects/frida-gum/gum/backend-posix/gumexceptor-posix.c")
-        gumexceptor_posix_patch_strings = ["gum_interceptor_replace",
-                                        "gum_exceptor_backend_replacement_signal, self, NULL);",
-                                        "gum_exceptor_backend_replacement_sigaction, self, NULL);"]
-        for patch_string in gumexceptor_posix_patch_strings:
-            replace_strings_in_files(gumexceptor_posix_path,
-                                    patch_string,
-                                    "// " + patch_string)
+        # # frida/subprojects/frida-gum/gum/backend-posix/gumexceptor-posix.c
+        # gumexceptor_posix_path = os.path.join(custom_dir, "subprojects/frida-gum/gum/backend-posix/gumexceptor-posix.c")
+        
+        # gumexceptor_posix_patch_strings = ["gum_interceptor_replace",
+        #                                 "gum_exceptor_backend_replacement_signal, self, NULL);",
+        #                                 "gum_exceptor_backend_replacement_sigaction, self, NULL);",
+        #                                 "gum_exceptor_backend_replacement_signal, NULL, &options);",
+        #                                 "gum_exceptor_backend_replacement_sigaction, NULL, &options);"]
+        # for patch_string in gumexceptor_posix_patch_strings:
+        #     replace_strings_in_files(gumexceptor_posix_path,
+        #                             patch_string,
+        #                             "// " + patch_string)
 
         # hook patch nop 
         print(f"\n[*] Patch guminterceptor-arm64")
-        run_command_no_exit(f"patch -p0 < guminterceptor-arm64.patch")
+        run_command(f"patch -p0 < guminterceptor-arm64-17.5.0.patch")
+        #run_command_no_exit(f"patch -p0 < guminterceptor-arm64.patch")
         
         # 修改STRUCT 返回错误
-        print(f"\n[*] Patch ggumquickcore.c")
-        run_command_no_exit(f"patch -p0 < gumquickcore.c.patch")
+        #print(f"\n[*] Patch ggumquickcore.c")
+        #run_command_no_exit(f"patch -p0 < gumquickcore.c.patch")
         
         
         # Selinux patch for Android

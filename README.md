@@ -47,3 +47,5 @@ However, the app will crash after a few seconds. Bypassing the crash is up to yo
 
 
 sudo apt install npm build-essential
+
+当前支持到17.16.4

@@ -9,4 +9,6 @@ ios-assets
 frida-java-bridge
 frida-orig
 /test/
+android-ndk-r*
+
 
