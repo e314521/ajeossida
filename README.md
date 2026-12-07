@@ -48,4 +48,7 @@ However, the app will crash after a few seconds. Bypassing the crash is up to yo
 
 sudo apt install npm build-essential
 
-当前支持到17.16.4
+当前支持到17.16.0
+全clone
+git clone --recurse-submodules --remote https://github.com/frida/frida.git
+cd frida && zip -r ../frida.zip .

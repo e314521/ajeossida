@@ -165,7 +165,7 @@ def main():
         else:
             git_clone_repo()
         CUSTOM_VERSION = os.getenv("CUSTOM_VERSION")
-        CUSTOM_VERSION = "17.16.0"
+        CUSTOM_VERSION = "17.16.4"
         if CUSTOM_VERSION:
             run_command("git checkout " + CUSTOM_VERSION, cwd=custom_dir)
             run_command("git submodule update --init --recursive --force", cwd=custom_dir)
